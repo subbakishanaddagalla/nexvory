@@ -1,0 +1,237 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private learner profile and preferences for cross-device sync.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "learnerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "roleGoal": { "type": "string", "maxLength": 150 },
+        "theme": { "type": "string", "enum": ["dark", "light"] },
+        "dailyTargetMinutes": { "type": "number" },
+        "learningStartDate": { "type": "string", "maxLength": 20 },
+        "notifications": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "learnerName", "roleGoal", "theme", "dailyTargetMinutes", "learningStartDate", "notifications", "createdAt", "updatedAt"]
+    },
+    "ItemProgressDoc": {
+      "title": "ItemProgressDoc",
+      "description": "Completion status, personal notes, commands, and takeaways for a single lesson or lab.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "completed": { "type": "boolean" },
+        "completedAt": { "type": "string", "maxLength": 40 },
+        "personalNotes": { "type": "string", "maxLength": 10000 },
+        "importantCommands": { "type": "string", "maxLength": 10000 },
+        "keyTakeaways": { "type": "string", "maxLength": 5000 },
+        "externalUrl": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "itemId", "completed", "completedAt", "personalNotes", "importantCommands", "keyTakeaways", "externalUrl", "updatedAt"]
+    },
+    "CourseNoteDoc": {
+      "title": "CourseNoteDoc",
+      "description": "Course-wide personal notes.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "note": { "type": "string", "maxLength": 20000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "courseId", "note", "updatedAt"]
+    },
+    "StudySessionDoc": {
+      "title": "StudySessionDoc",
+      "description": "Logged daily study session.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 20 },
+        "startedAt": { "type": "string", "maxLength": 40 },
+        "durationMinutes": { "type": "number" },
+        "subject": { "type": "string", "enum": ["networking", "linux", "python", "cybersecurity", "cloud", "projects"] },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "itemId": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 5000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "date", "startedAt", "durationMinutes", "subject", "courseId", "itemId", "notes", "createdAt"]
+    },
+    "NoteDoc": {
+      "title": "NoteDoc",
+      "description": "Personal study note with optional code snippet.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "content": { "type": "string", "maxLength": 30000 },
+        "codeSnippet": { "type": "string", "maxLength": 20000 },
+        "subject": { "type": "string", "enum": ["networking", "linux", "python", "cybersecurity", "cloud", "projects"] },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "itemId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "title", "content", "codeSnippet", "subject", "courseId", "itemId", "createdAt", "updatedAt", "serverUpdatedAt"]
+    },
+    "AssignmentDoc": {
+      "title": "AssignmentDoc",
+      "description": "Coursework, suggested practice, or personal assignment.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "subject": { "type": "string", "enum": ["networking", "linux", "python", "cybersecurity", "cloud", "projects"] },
+        "deadline": { "type": "string", "maxLength": 20 },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "completed": { "type": "boolean" },
+        "completedAt": { "type": "string", "maxLength": 40 },
+        "sourceType": { "type": "string", "enum": ["suggested", "official", "personal"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "title", "description", "subject", "deadline", "priority", "completed", "completedAt", "sourceType", "updatedAt"]
+    },
+    "ProjectDoc": {
+      "title": "ProjectDoc",
+      "description": "Technical portfolio project.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "subject": { "type": "string", "enum": ["networking", "linux", "python", "cybersecurity", "cloud", "projects"] },
+        "technologies": { "type": "array" },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "targetDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "completed"] },
+        "githubUrl": { "type": "string", "maxLength": 500 },
+        "notes": { "type": "string", "maxLength": 10000 },
+        "weekTag": { "type": "string", "maxLength": 100 },
+        "isRoadmapTemplate": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "name", "description", "subject", "technologies", "startDate", "targetDate", "status", "githubUrl", "notes", "weekTag", "isRoadmapTemplate", "updatedAt"]
+    },
+    "ResourceDoc": {
+      "title": "ResourceDoc",
+      "description": "External learning resource entry.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "subject": { "type": "string", "enum": ["networking", "linux", "python", "cybersecurity", "cloud", "projects"] },
+        "description": { "type": "string", "maxLength": 2000 },
+        "url": { "type": "string", "maxLength": 500 },
+        "cost": { "type": "string", "enum": ["Free", "Paid", "Freemium"] },
+        "completed": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "name", "subject", "description", "url", "cost", "completed", "updatedAt"]
+    },
+    "FlashcardDoc": {
+      "title": "FlashcardDoc",
+      "description": "Revision flashcard for spaced repetition.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subject": { "type": "string", "enum": ["networking", "linux", "python", "cybersecurity", "cloud", "projects"] },
+        "front": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "back": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "mastered": { "type": "boolean" },
+        "reviewCount": { "type": "number" },
+        "lastReviewedAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "subject", "front", "back", "mastered", "reviewCount", "lastReviewedAt", "updatedAt"]
+    },
+    "CertificationDoc": {
+      "title": "CertificationDoc",
+      "description": "Target technical certification progress.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "provider": { "type": "string", "maxLength": 150 },
+        "subject": { "type": "string", "enum": ["networking", "linux", "python", "cybersecurity", "cloud", "projects"] },
+        "targetDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["planned", "studying", "exam_scheduled", "earned"] },
+        "progressPercent": { "type": "number" },
+        "credentialUrl": { "type": "string", "maxLength": 500 },
+        "notes": { "type": "string", "maxLength": 3000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "name", "provider", "subject", "targetDate", "status", "progressPercent", "credentialUrl", "notes", "updatedAt"]
+    },
+    "InternshipDoc": {
+      "title": "InternshipDoc",
+      "description": "Internship application tracker entry.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "company": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "location": { "type": "string", "maxLength": 150 },
+        "deadline": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["wishlist", "applied", "interviewing", "offer", "rejected"] },
+        "applicationUrl": { "type": "string", "maxLength": 500 },
+        "notes": { "type": "string", "maxLength": 4000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "company", "role", "location", "deadline", "status", "applicationUrl", "notes", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private learner profile and settings document."
+    },
+    "/users/{userId}/itemProgress/{itemId}": {
+      "schema": { "$ref": "#/entities/ItemProgressDoc" },
+      "description": "Per-lesson and per-lab completion and personal notes."
+    },
+    "/users/{userId}/courseNotes/{courseId}": {
+      "schema": { "$ref": "#/entities/CourseNoteDoc" },
+      "description": "Course-wide notes."
+    },
+    "/users/{userId}/studySessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/StudySessionDoc" },
+      "description": "Study timer and manual session logs."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/NoteDoc" },
+      "description": "Personal study notes and code snippets."
+    },
+    "/users/{userId}/assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/AssignmentDoc" },
+      "description": "Official, suggested, and personal assignments."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectDoc" },
+      "description": "Portfolio and roadmap projects."
+    },
+    "/users/{userId}/resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/ResourceDoc" },
+      "description": "Curated and custom learning resources."
+    },
+    "/users/{userId}/flashcards/{cardId}": {
+      "schema": { "$ref": "#/entities/FlashcardDoc" },
+      "description": "Custom and built-in flashcard progress."
+    },
+    "/users/{userId}/certifications/{certId}": {
+      "schema": { "$ref": "#/entities/CertificationDoc" },
+      "description": "Target certifications and exam readiness."
+    },
+    "/users/{userId}/internships/{internshipId}": {
+      "schema": { "$ref": "#/entities/InternshipDoc" },
+      "description": "Internship applications and interview tracking."
+    }
+  }
+}
