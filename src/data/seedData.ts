@@ -2,6 +2,7 @@ import {
   AssignmentItem,
   CertificationItem,
   FlashcardItem,
+  PlannerBlock,
   ProjectItem,
   ResourceItem,
   SkillPathState,
@@ -393,6 +394,16 @@ export function createInitialAssignments(): AssignmentItem[] {
   ];
 }
 
+export const DEFAULT_PLANNER_BLOCKS: PlannerBlock[] = [
+  { id: 'plan-mon', day: 'Mon', subject: 'networking', title: 'Networking Core & Packet Tracer', targetMinutes: 60, timeSlot: '19:00', completed: false },
+  { id: 'plan-tue', day: 'Tue', subject: 'linux', title: 'LabEx Linux Hands-on Labs', targetMinutes: 60, timeSlot: '19:00', completed: false },
+  { id: 'plan-wed', day: 'Wed', subject: 'python', title: 'Python Scripting & Automation', targetMinutes: 60, timeSlot: '19:00', completed: false },
+  { id: 'plan-thu', day: 'Thu', subject: 'cybersecurity', title: 'Security Hardening & Log Analysis', targetMinutes: 60, timeSlot: '19:00', completed: false },
+  { id: 'plan-fri', day: 'Fri', subject: 'cloud', title: 'Cloud Infrastructure & IAM Practice', targetMinutes: 60, timeSlot: '19:00', completed: false },
+  { id: 'plan-sat', day: 'Sat', subject: 'projects', title: 'Portfolio Project & Mock Exam Review', targetMinutes: 60, timeSlot: '10:30', completed: false },
+  { id: 'plan-sun', day: 'Sun', subject: 'networking', title: 'Flashcard Spaced Repetition & Rest', targetMinutes: 30, timeSlot: '11:00', completed: false },
+];
+
 export function createInitialState(): SkillPathState {
   const today = new Date().toISOString().slice(0, 10);
   return {
@@ -407,6 +418,19 @@ export function createInitialState(): SkillPathState {
     flashcards: DEFAULT_FLASHCARDS.map((f) => ({ ...f })),
     certifications: DEFAULT_CERTIFICATIONS.map((c) => ({ ...c })),
     internships: [],
+    plannerBlocks: DEFAULT_PLANNER_BLOCKS.map((b) => ({ ...b })),
+    completedChallenges: [],
+    completed3DLabs: [],
+    examAttempts: [],
+    flashcardSrs: {},
+    portfolioProfile: {
+      headline: 'Computer Science Engineering Student · Networking, Linux, Python, Security & Cloud',
+      githubUrl: '',
+      linkedinUrl: '',
+      summary: 'Hands-on technical learner building verifiable engineering skills across network infrastructure, Linux administration, Python automation, cybersecurity defense, and cloud architecture.',
+      include3DLabs: true,
+      includeMockExams: true,
+    },
     settings: {
       learnerName: 'CS Engineering Student',
       roleGoal: 'Network, Linux & Cloud Engineer',

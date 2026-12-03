@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Award, Lock } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -55,6 +55,30 @@ export const AnalyticsPage: React.FC = () => {
   const completedAssignments = state.assignments.filter((a) => a.completed).length;
   const assignmentPct =
     totalAssignments === 0 ? 0 : Math.round((completedAssignments / totalAssignments) * 100);
+
+  const heatmapWeeks = useMemo(() => {
+    const minutesByDate: Record<string, number> = {};
+    for (const s of state.studySessions) {
+      minutesByDate[s.date] = (minutesByDate[s.date] ?? 0) + s.durationMinutes;
+    }
+    const today = new Date();
+    const cells: Array<{ date: string; minutes: number }> = [];
+    for (let i = 90; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const iso = d.toISOString().slice(0, 10);
+      cells.push({ date: iso, minutes: minutesByDate[iso] ?? 0 });
+    }
+    const weeks: Array<Array<{ date: string; minutes: number }>> = [];
+    for (let i = 0; i < cells.length; i += 7) {
+      weeks.push(cells.slice(i, i + 7));
+    }
+    return {
+      weeks,
+      activeDays: cells.filter((c) => c.minutes > 0).length,
+      total90Min: cells.reduce((sum, c) => sum + c.minutes, 0),
+    };
+  }, [state.studySessions]);
 
   const isDark = state.settings.theme === 'dark';
   const gridColor = isDark ? '#27272a' : '#e2e8f0';
@@ -226,6 +250,58 @@ export const AnalyticsPage: React.FC = () => {
               <Bar dataKey="percentage" fill="#3b82f6" radius={[6, 6, 0, 0]} maxBarSize={48} />
             </BarChart>
           </ResponsiveContainer>
+        </div>
+      </section>
+
+      {/* 90-Day Study Consistency Heatmap */}
+      <section className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#161922] p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              90-Day Study Consistency Heatmap
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              {heatmapWeeks.activeDays} active days · {formatMinutesToHours(heatmapWeeks.total90Min)} logged over the last 91 days
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Less</span>
+            <span className="h-3 w-3 rounded-xs bg-slate-100 dark:bg-zinc-800/90" />
+            <span className="h-3 w-3 rounded-xs bg-emerald-200 dark:bg-emerald-900/70" />
+            <span className="h-3 w-3 rounded-xs bg-emerald-400 dark:bg-emerald-700" />
+            <span className="h-3 w-3 rounded-xs bg-emerald-500 dark:bg-emerald-500" />
+            <span className="h-3 w-3 rounded-xs bg-emerald-600 dark:bg-emerald-400" />
+            <span>More</span>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto pb-1">
+          <div className="inline-flex gap-1.5">
+            {heatmapWeeks.weeks.map((week, wIdx) => (
+              <div key={wIdx} className="grid grid-rows-7 gap-1.5">
+                {week.map((day) => {
+                  const colorClass =
+                    day.minutes === 0
+                      ? 'bg-slate-100 dark:bg-zinc-800/80'
+                      : day.minutes < 30
+                        ? 'bg-emerald-200 dark:bg-emerald-900/70'
+                        : day.minutes < 60
+                          ? 'bg-emerald-400 dark:bg-emerald-700'
+                          : day.minutes < 120
+                            ? 'bg-emerald-500 dark:bg-emerald-500'
+                            : 'bg-emerald-600 dark:bg-emerald-400';
+                  return (
+                    <div
+                      key={day.date}
+                      title={`${day.date}: ${day.minutes} min studied`}
+                      aria-label={`${day.date}: ${day.minutes} minutes studied`}
+                      className={`h-4 w-4 rounded-xs ${colorClass} transition-transform hover:scale-110`}
+                    />
+                  );
+                })}
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

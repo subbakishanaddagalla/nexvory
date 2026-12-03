@@ -17,7 +17,12 @@ import { NotesPage } from './pages/NotesPage';
 import { AssignmentsPage } from './pages/AssignmentsPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { ToolsPage } from './pages/ToolsPage';
+import { Interactive3DPage } from './pages/Interactive3DPage';
+import { TerminalLabPage } from './pages/TerminalLabPage';
 import { FlashcardsPage } from './pages/FlashcardsPage';
+import { MockExamPage } from './pages/MockExamPage';
+import { InterviewPrepPage } from './pages/InterviewPrepPage';
+import { PlannerPage } from './pages/PlannerPage';
 import { CareerPage } from './pages/CareerPage';
 import { ReportPage } from './pages/ReportPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -35,6 +40,8 @@ const AppRouter: React.FC = () => {
         return <DashboardPage />;
       case 'roadmap':
         return <RoadmapPage />;
+      case 'planner':
+        return <PlannerPage />;
       case 'networking':
         return <NetworkingPage />;
       case 'linux':
@@ -59,8 +66,16 @@ const AppRouter: React.FC = () => {
         return <AnalyticsPage />;
       case 'tools':
         return <ToolsPage />;
+      case 'tasks3d':
+        return <Interactive3DPage />;
+      case 'terminal':
+        return <TerminalLabPage />;
       case 'flashcards':
         return <FlashcardsPage />;
+      case 'exams':
+        return <MockExamPage />;
+      case 'interview':
+        return <InterviewPrepPage />;
       case 'career':
         return <CareerPage />;
       case 'report':

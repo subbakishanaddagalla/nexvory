@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Plus, Search, Trash2, NotebookPen } from 'lucide-react';
+import { Plus, Search, Trash2, NotebookPen, Layers } from 'lucide-react';
 import { ALL_COURSES, SUBJECT_META } from '../data/curriculum';
 import { useSkillPath } from '../context/SkillPathContext';
 import { SubjectId } from '../types';
 
 export const NotesPage: React.FC = () => {
-  const { state, addNote, updateNote, deleteNote } = useSkillPath();
+  const { state, addNote, updateNote, deleteNote, addFlashcard } = useSkillPath();
+  const [flashcardToast, setFlashcardToast] = useState<string | null>(null);
 
   const [search, setSearch] = useState('');
   const [filterSubject, setFilterSubject] = useState<'all' | SubjectId>('all');
@@ -187,23 +188,51 @@ export const NotesPage: React.FC = () => {
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
                   Created {new Date(activeNote.createdAt).toLocaleString()} · Updated{' '}
                   {new Date(activeNote.updatedAt).toLocaleString()} · Auto-saved
                 </span>
-                <button
-                  onClick={() => {
-                    deleteNote(activeNote.id);
-                    setSelectedNoteId(null);
-                  }}
-                  aria-label="Delete note"
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-red-500 hover:bg-red-500/10"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Delete
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => {
+                      const backParts = [activeNote.content.trim(), activeNote.codeSnippet.trim()]
+                        .filter(Boolean)
+                        .join('\n\n');
+                      if (!activeNote.title.trim() || !backParts) {
+                        setFlashcardToast('Add a title and content/code snippet before converting to a flashcard.');
+                        return;
+                      }
+                      addFlashcard({
+                        subject: activeNote.subject,
+                        front: activeNote.title.trim(),
+                        back: backParts,
+                      });
+                      setFlashcardToast(`Saved "${activeNote.title.trim()}" to your Flashcard deck!`);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-violet-500/40 bg-violet-500/10 px-2.5 py-1.5 text-xs font-medium text-violet-700 dark:text-violet-300 hover:bg-violet-500/20"
+                  >
+                    <Layers className="h-3.5 w-3.5" />
+                    Make Flashcard
+                  </button>
+                  <button
+                    onClick={() => {
+                      deleteNote(activeNote.id);
+                      setSelectedNoteId(null);
+                    }}
+                    aria-label="Delete note"
+                    className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-red-500 hover:bg-red-500/10"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Delete
+                  </button>
+                </div>
               </div>
+              {flashcardToast && (
+                <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                  {flashcardToast}
+                </p>
+              )}
 
               <input
                 type="text"

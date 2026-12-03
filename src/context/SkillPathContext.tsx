@@ -24,16 +24,21 @@ import {
   AssignmentItem,
   CertificationItem,
   FlashcardItem,
+  FlashcardSrsEntry,
   InternshipItem,
   ItemProgress,
+  MockExamAttempt,
   NavPage,
   NoteEntry,
+  PlannerBlock,
+  PortfolioProfile,
   ProjectItem,
   ResourceItem,
   SkillPathState,
   StudySession,
   SubjectId,
   UserSettings,
+  WeekdayKey,
 } from '../types';
 import { getCurrentLearningPointer } from '../utils/calculations';
 
@@ -42,6 +47,7 @@ const STORAGE_KEY = 'skillpath_app_state_v1';
 const VALID_PAGES: NavPage[] = [
   'dashboard',
   'roadmap',
+  'planner',
   'networking',
   'linux',
   'python',
@@ -54,7 +60,11 @@ const VALID_PAGES: NavPage[] = [
   'assignments',
   'analytics',
   'tools',
+  'tasks3d',
+  'terminal',
   'flashcards',
+  'exams',
+  'interview',
   'career',
   'report',
   'settings',
@@ -84,6 +94,15 @@ function loadInitialState(): SkillPathState {
       flashcards: Array.isArray(parsed.flashcards) ? parsed.flashcards : fallback.flashcards,
       certifications: Array.isArray(parsed.certifications) ? parsed.certifications : fallback.certifications,
       internships: Array.isArray(parsed.internships) ? parsed.internships : fallback.internships,
+      plannerBlocks: Array.isArray(parsed.plannerBlocks) ? parsed.plannerBlocks : fallback.plannerBlocks,
+      completedChallenges: Array.isArray(parsed.completedChallenges) ? parsed.completedChallenges : [],
+      completed3DLabs: Array.isArray(parsed.completed3DLabs) ? parsed.completed3DLabs : [],
+      examAttempts: Array.isArray(parsed.examAttempts) ? parsed.examAttempts : [],
+      flashcardSrs: parsed.flashcardSrs && typeof parsed.flashcardSrs === 'object' ? parsed.flashcardSrs : {},
+      portfolioProfile: {
+        ...fallback.portfolioProfile,
+        ...(parsed.portfolioProfile || {}),
+      },
       settings: {
         ...fallback.settings,
         ...(parsed.settings || {}),
@@ -149,6 +168,15 @@ export function validateImportedState(rawText: string): { valid: boolean; data?:
       flashcards: parsed.flashcards ?? base.flashcards,
       certifications: parsed.certifications ?? base.certifications,
       internships: parsed.internships ?? base.internships,
+      plannerBlocks: Array.isArray(parsed.plannerBlocks) ? parsed.plannerBlocks : base.plannerBlocks,
+      completedChallenges: Array.isArray(parsed.completedChallenges) ? parsed.completedChallenges : [],
+      completed3DLabs: Array.isArray(parsed.completed3DLabs) ? parsed.completed3DLabs : [],
+      examAttempts: Array.isArray(parsed.examAttempts) ? parsed.examAttempts : [],
+      flashcardSrs: parsed.flashcardSrs && typeof parsed.flashcardSrs === 'object' ? parsed.flashcardSrs : {},
+      portfolioProfile: {
+        ...base.portfolioProfile,
+        ...(parsed.portfolioProfile || {}),
+      },
       settings: {
         ...base.settings,
         ...parsed.settings,
@@ -215,6 +243,7 @@ interface SkillPathContextValue {
   deleteResource: (id: string) => void;
   addFlashcard: (card: Omit<FlashcardItem, 'id' | 'mastered' | 'reviewCount' | 'lastReviewedAt'>) => void;
   reviewFlashcard: (id: string, mastered: boolean) => void;
+  reviewFlashcardSrs: (id: string, quality: 'again' | 'hard' | 'good' | 'easy') => void;
   deleteFlashcard: (id: string) => void;
   addCertification: (cert: Omit<CertificationItem, 'id'>) => void;
   updateCertification: (id: string, updates: Partial<CertificationItem>) => void;
@@ -222,6 +251,15 @@ interface SkillPathContextValue {
   addInternship: (item: Omit<InternshipItem, 'id'>) => void;
   updateInternship: (id: string, updates: Partial<InternshipItem>) => void;
   deleteInternship: (id: string) => void;
+  addPlannerBlock: (block: Omit<PlannerBlock, 'id'>) => void;
+  togglePlannerBlock: (id: string) => void;
+  movePlannerBlockDay: (id: string, day: WeekdayKey) => void;
+  deletePlannerBlock: (id: string) => void;
+  resetPlannerWeek: () => void;
+  markChallengeCompleted: (challengeId: string) => void;
+  mark3DLabCompleted: (labId: string) => void;
+  recordExamAttempt: (attempt: Omit<MockExamAttempt, 'id'>) => void;
+  updatePortfolioProfile: (updates: Partial<PortfolioProfile>) => void;
   updateSettings: (updates: Partial<UserSettings>) => void;
   exportData: () => string;
   importData: (rawJson: string) => { ok: boolean; error?: string };
@@ -733,6 +771,70 @@ export const SkillPathProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     [cloudUser]
   );
 
+  const reviewFlashcardSrs = useCallback(
+    (id: string, quality: 'again' | 'hard' | 'good' | 'easy') => {
+      const today = new Date();
+      setState((prev) => {
+        const existing: FlashcardSrsEntry = prev.flashcardSrs[id] ?? {
+          intervalDays: 0,
+          easeFactor: 2.5,
+          repetitions: 0,
+          nextReviewDate: today.toISOString().slice(0, 10),
+        };
+        const qNum = quality === 'again' ? 1 : quality === 'hard' ? 3 : quality === 'good' ? 4 : 5;
+        let repetitions = existing.repetitions;
+        let intervalDays = existing.intervalDays;
+        let easeFactor = existing.easeFactor;
+
+        if (qNum < 3) {
+          repetitions = 0;
+          intervalDays = 1;
+        } else {
+          if (repetitions === 0) intervalDays = 1;
+          else if (repetitions === 1) intervalDays = 6;
+          else intervalDays = Math.round(existing.intervalDays * easeFactor);
+          if (quality === 'hard') intervalDays = Math.max(1, Math.round(intervalDays * 0.8));
+          if (quality === 'easy') intervalDays = Math.round(intervalDays * 1.3);
+          repetitions += 1;
+        }
+
+        easeFactor = Math.max(
+          1.3,
+          Number((easeFactor + (0.1 - (5 - qNum) * (0.08 + (5 - qNum) * 0.02))).toFixed(2))
+        );
+
+        const nextDate = new Date(today);
+        nextDate.setDate(nextDate.getDate() + (quality === 'again' ? 0 : intervalDays));
+        const nextReviewDate = nextDate.toISOString().slice(0, 10);
+        const mastered = quality === 'good' || quality === 'easy';
+
+        const nextFlashcards = prev.flashcards.map((f) => {
+          if (f.id !== id) return f;
+          const updated: FlashcardItem = {
+            ...f,
+            mastered,
+            reviewCount: f.reviewCount + 1,
+            lastReviewedAt: new Date().toISOString(),
+          };
+          if (cloudUser) {
+            void cloudSaveFlashcard(cloudUser.uid, updated);
+          }
+          return updated;
+        });
+
+        return {
+          ...prev,
+          flashcards: nextFlashcards,
+          flashcardSrs: {
+            ...prev.flashcardSrs,
+            [id]: { intervalDays, easeFactor, repetitions, nextReviewDate },
+          },
+        };
+      });
+    },
+    [cloudUser]
+  );
+
   const deleteFlashcard = useCallback(
     (id: string) => {
       if (cloudUser) {
@@ -840,6 +942,84 @@ export const SkillPathProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     [cloudUser]
   );
 
+  const addPlannerBlock = useCallback((block: Omit<PlannerBlock, 'id'>) => {
+    const created: PlannerBlock = {
+      ...block,
+      id: `plan-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    };
+    setState((prev) => ({
+      ...prev,
+      plannerBlocks: [...prev.plannerBlocks, created],
+    }));
+  }, []);
+
+  const togglePlannerBlock = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      plannerBlocks: prev.plannerBlocks.map((b) =>
+        b.id === id ? { ...b, completed: !b.completed } : b
+      ),
+    }));
+  }, []);
+
+  const movePlannerBlockDay = useCallback((id: string, day: WeekdayKey) => {
+    setState((prev) => ({
+      ...prev,
+      plannerBlocks: prev.plannerBlocks.map((b) => (b.id === id ? { ...b, day } : b)),
+    }));
+  }, []);
+
+  const deletePlannerBlock = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      plannerBlocks: prev.plannerBlocks.filter((b) => b.id !== id),
+    }));
+  }, []);
+
+  const resetPlannerWeek = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      plannerBlocks: prev.plannerBlocks.map((b) => ({ ...b, completed: false })),
+    }));
+  }, []);
+
+  const markChallengeCompleted = useCallback((challengeId: string) => {
+    setState((prev) =>
+      prev.completedChallenges.includes(challengeId)
+        ? prev
+        : { ...prev, completedChallenges: [...prev.completedChallenges, challengeId] }
+    );
+  }, []);
+
+  const mark3DLabCompleted = useCallback((labId: string) => {
+    setState((prev) =>
+      prev.completed3DLabs.includes(labId)
+        ? prev
+        : { ...prev, completed3DLabs: [...prev.completed3DLabs, labId] }
+    );
+  }, []);
+
+  const recordExamAttempt = useCallback((attempt: Omit<MockExamAttempt, 'id'>) => {
+    const created: MockExamAttempt = {
+      ...attempt,
+      id: `exam-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    };
+    setState((prev) => ({
+      ...prev,
+      examAttempts: [created, ...prev.examAttempts].slice(0, 30),
+    }));
+  }, []);
+
+  const updatePortfolioProfile = useCallback((updates: Partial<PortfolioProfile>) => {
+    setState((prev) => ({
+      ...prev,
+      portfolioProfile: {
+        ...prev.portfolioProfile,
+        ...updates,
+      },
+    }));
+  }, []);
+
   const updateSettings = useCallback(
     (updates: Partial<UserSettings>) => {
       setState((prev) => {
@@ -928,6 +1108,7 @@ export const SkillPathProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         deleteResource,
         addFlashcard,
         reviewFlashcard,
+        reviewFlashcardSrs,
         deleteFlashcard,
         addCertification,
         updateCertification,
@@ -935,6 +1116,15 @@ export const SkillPathProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         addInternship,
         updateInternship,
         deleteInternship,
+        addPlannerBlock,
+        togglePlannerBlock,
+        movePlannerBlockDay,
+        deletePlannerBlock,
+        resetPlannerWeek,
+        markChallengeCompleted,
+        mark3DLabCompleted,
+        recordExamAttempt,
+        updatePortfolioProfile,
         updateSettings,
         exportData,
         importData,

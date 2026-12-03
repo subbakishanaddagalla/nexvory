@@ -1,6 +1,7 @@
 export type NavPage =
   | 'dashboard'
   | 'roadmap'
+  | 'planner'
   | 'networking'
   | 'linux'
   | 'python'
@@ -13,7 +14,11 @@ export type NavPage =
   | 'assignments'
   | 'analytics'
   | 'tools'
+  | 'tasks3d'
+  | 'terminal'
   | 'flashcards'
+  | 'exams'
+  | 'interview'
   | 'career'
   | 'report'
   | 'settings';
@@ -189,6 +194,45 @@ export interface UserSettings {
   };
 }
 
+export type WeekdayKey = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun';
+
+export interface PlannerBlock {
+  id: string;
+  day: WeekdayKey;
+  subject: SubjectId;
+  title: string;
+  targetMinutes: number;
+  timeSlot: string;
+  completed: boolean;
+}
+
+export interface MockExamAttempt {
+  id: string;
+  trackId: string;
+  trackTitle: string;
+  score: number;
+  total: number;
+  percentage: number;
+  durationSeconds: number;
+  completedAt: string;
+}
+
+export interface FlashcardSrsEntry {
+  intervalDays: number;
+  easeFactor: number;
+  repetitions: number;
+  nextReviewDate: string; // YYYY-MM-DD
+}
+
+export interface PortfolioProfile {
+  headline: string;
+  githubUrl: string;
+  linkedinUrl: string;
+  summary: string;
+  include3DLabs: boolean;
+  includeMockExams: boolean;
+}
+
 export interface SkillPathState {
   version: number;
   itemProgress: Record<string, ItemProgress>;
@@ -201,6 +245,12 @@ export interface SkillPathState {
   flashcards: FlashcardItem[];
   certifications: CertificationItem[];
   internships: InternshipItem[];
+  plannerBlocks: PlannerBlock[];
+  completedChallenges: string[];
+  completed3DLabs: string[];
+  examAttempts: MockExamAttempt[];
+  flashcardSrs: Record<string, FlashcardSrsEntry>;
+  portfolioProfile: PortfolioProfile;
   settings: UserSettings;
 }
 

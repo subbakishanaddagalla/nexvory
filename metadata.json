@@ -2,5 +2,7 @@
   "name": "SkillPath",
   "description": "Personal Career Development and Technical Learning Platform for Networking, Linux, Python, Cybersecurity, and Cloud Computing.",
   "requestFramePermissions": [],
-  "majorCapabilities": []
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

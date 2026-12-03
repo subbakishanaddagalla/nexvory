@@ -25,11 +25,19 @@ import {
   FileText,
   CloudCheck,
   LogIn,
+  Box,
+  CalendarDays,
+  TerminalSquare,
+  FileCheck2,
+  MessagesSquare,
+  Search,
 } from 'lucide-react';
 import { NavPage } from '../types';
 import { useSkillPath } from '../context/SkillPathContext';
 import { getOverallProgress } from '../utils/calculations';
 import { OfflineIndicator, PWAInstallButton } from './PWAControls';
+import { PomodoroTimer } from './PomodoroTimer';
+import { CommandPalette } from './CommandPalette';
 
 interface NavItem {
   id: NavPage;
@@ -41,6 +49,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, section: 'Overview' },
   { id: 'roadmap', label: 'My Roadmap', icon: Map, section: 'Overview' },
+  { id: 'planner', label: 'Study Planner', icon: CalendarDays, section: 'Overview' },
   { id: 'networking', label: 'Networking', icon: Network, section: 'Curriculum' },
   { id: 'linux', label: 'Linux', icon: Terminal, section: 'Curriculum' },
   { id: 'python', label: 'Python', icon: Code2, section: 'Curriculum' },
@@ -52,9 +61,13 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'notes', label: 'My Notes', icon: NotebookPen, section: 'Workspace' },
   { id: 'assignments', label: 'Assignments', icon: ClipboardList, section: 'Workspace' },
   { id: 'tools', label: 'Practice Tools', icon: Wrench, section: 'Practice & Career' },
-  { id: 'flashcards', label: 'Flashcards & Quizzes', icon: Layers, section: 'Practice & Career' },
+  { id: 'tasks3d', label: '3D Interactive Labs', icon: Box, section: 'Practice & Career' },
+  { id: 'terminal', label: 'Terminal & Challenges', icon: TerminalSquare, section: 'Practice & Career' },
+  { id: 'flashcards', label: 'Flashcards & SRS', icon: Layers, section: 'Practice & Career' },
+  { id: 'exams', label: 'Mock Exams', icon: FileCheck2, section: 'Practice & Career' },
+  { id: 'interview', label: 'Interview Prep', icon: MessagesSquare, section: 'Practice & Career' },
   { id: 'career', label: 'Certs & Internships', icon: Briefcase, section: 'Practice & Career' },
-  { id: 'report', label: 'Resume & Report', icon: FileText, section: 'Practice & Career' },
+  { id: 'report', label: 'Portfolio & Resume', icon: FileText, section: 'Practice & Career' },
   { id: 'analytics', label: 'Analytics', icon: BarChart3, section: 'Insights' },
   { id: 'settings', label: 'Settings', icon: Settings, section: 'Insights' },
 ];
@@ -71,6 +84,18 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     updateSettings,
   } = useSkillPath();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const overall = getOverallProgress(state);
   const currentNav = NAV_ITEMS.find((n) => n.id === currentPage) ?? NAV_ITEMS[0];
@@ -104,6 +129,23 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 </span>
               </div>
             </div>
+          </button>
+        </div>
+
+        {/* Quick Search Trigger */}
+        <div className="px-3 pt-3">
+          <button
+            onClick={() => {
+              setPaletteOpen(true);
+              setMobileOpen(false);
+            }}
+            className="w-full flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#11131A] px-3 py-2 text-xs text-slate-500 dark:text-slate-400 hover:border-violet-500/60 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
+          >
+            <span className="inline-flex items-center gap-2 truncate">
+              <Search className="h-3.5 w-3.5 shrink-0" />
+              Quick Search
+            </span>
+            <span className="font-mono text-[10px] text-slate-400 shrink-0">Ctrl+K</span>
           </button>
         </div>
 
@@ -234,7 +276,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <PomodoroTimer />
             <PWAInstallButton compact />
 
             <button
@@ -250,7 +293,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-3.5 py-2 text-xs sm:text-sm font-medium text-white hover:bg-violet-700 transition-colors whitespace-nowrap shrink-0"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
-              <span>CONTINUE LEARNING</span>
+              <span className="hidden sm:inline">CONTINUE LEARNING</span>
+              <span className="sm:hidden">Resume</span>
             </button>
           </div>
         </header>
@@ -262,6 +306,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       </div>
 
       <OfflineIndicator />
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 };
